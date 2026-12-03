@@ -1,6 +1,6 @@
 {
   "name": "migrating-to-post-quantum-crypto",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "description": "Agent skill for migrating programs to post-quantum or hybrid cryptography using NIST standards and Signal's PQXDH / Triple Ratchet, with NIST-vector testing, user-chosen security levels and a written migration report.",
   "author": {
     "name": "Ahmad Darawsheh",

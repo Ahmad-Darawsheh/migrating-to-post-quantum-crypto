@@ -18,6 +18,7 @@ Save it as docs/pqc-migration-report.md (or the project's docs folder) and commi
 | Item | Options offered (category) | Chosen | Chosen by, date | NIST lowest / default | Source |
 | --- | --- | --- | --- | --- | --- |
 | e.g. KEM | ML-KEM-768 (3), ML-KEM-1024 (5) | ML-KEM-1024 | <user>, <date> | 512 / 768 | FIPS 203 Table 3; IR 8547 Table 5 |
+| e.g. ML-KEM library, Android | mlkem-native via FFI (tier C); `pqcrypto` pure Dart (tier D) | mlkem-native v2.1.0 | <user, or "agent: user away">, <date> | n/a | `references/libraries.md` §1, §5 |
 | e.g. old-client policy | hard cut; window until date; keep where negotiation is safe | window until <date> | <user>, <date> | n/a | `references/choosing-security-levels.md` §7 |
 
 Values fixed by policy or by a peer, rather than chosen: <list, with the source>.
@@ -53,6 +54,7 @@ Be specific. Each item: what, why it matters, the fix, and its size (S / M / L).
 - **Higher-assurance options not taken:** <e.g. "ML-KEM-768 chosen; ML-KEM-1024 gives Category 5 for +384 bytes per key">
 - **Remaining risks:** <e.g. classical authentication, ROM verifier, backups outside our control>
 - **Shortcuts and deferred work:** <what was left, and why>
+- **Libraries below tier A/B:** <each one, its tier, what's missing (audit, proof, FIPS), and the better-assured route not taken>
 - **Deviations from NIST or Signal:** <each with its source>
 - **UNVERIFIED claims to check:** <list>
 - **Next review dates:** <IR 8547: deprecated after 2030, disallowed after 2035; drafts this depends on>

@@ -24,6 +24,7 @@ Ask the user before writing any value into code or config wherever more than one
 - Hybrid or pure PQ, where `mapping.md` §8 allows either
 - Classical half of a hybrid: X25519, or P-256/P-384 when FIPS approval of every component matters
 - **The old-client policy** (§7): what happens to clients, peers and devices that haven't upgraded yet
+- **The library route,** when the options differ in assurance (for example Flutter: platform channel, FFI, or pure Dart). Ask it in the same round. Unlike the items above, it doesn't block: if the user is away, build the highest-tier route and say so (`libraries.md` §2).
 
 Don't ask when the value is already fixed: by the user earlier, by a written policy (for example CNSA 2.0), or by a peer you must interoperate with (for example a TLS client you don't control). Cite that source instead.
 

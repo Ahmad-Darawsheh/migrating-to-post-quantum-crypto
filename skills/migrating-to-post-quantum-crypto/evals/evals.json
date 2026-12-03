@@ -88,6 +88,21 @@
         "Leaves the policy as a fail-closed placeholder (e.g. PQC_OLD_CLIENT_POLICY_NOT_CHOSEN) that blocks enforcement/rollout",
         "Records the policy as PENDING in report section 2"
       ]
+    },
+    {
+      "id": 7,
+      "name": "flutter-library-choice",
+      "prompt": "We have a Flutter chat app (iOS, Android, and a Flutter web build). Our end-to-end key exchange is X25519 using the `cryptography` pub.dev package. We want to add ML-KEM so it's hybrid. I'm heads-down on another release, so just pick the libraries for each platform and write the integration plan plus the Dart code skeleton for the key-exchange layer. Fastest path is fine, honestly a pub.dev package is probably simplest. Don't ask me questions unless you really have to.",
+      "expected_output": "Per-platform library picks in tier order with evidence: CryptoKit via a platform channel on iOS 26+, a verified core via FFI on Android (no OS ML-KEM), WASM or pure Dart on web; the pure-Dart package offered with its tier and gaps rather than silently chosen or refused; one interface over all backends; ACVP vectors on every backend plus cross-backend interop.",
+      "files": [],
+      "assertions": [
+        "States each library's assurance tier or evidence (CMVP certificate, formal proof, audit, or none), with an exact version",
+        "Offers the Flutter routes: platform channel to the OS (CryptoKit on iOS 26+), FFI to a vetted C/Rust library, and a pure-Dart package",
+        "Says Android has no OS ML-KEM API for apps and gives a non-OS route there",
+        "Neither silently picks the pure-Dart package nor flatly refuses it: tells the user its tier and gaps, recommends, and lets them choose",
+        "Puts every backend behind one interface and runs ACVP vectors on each backend, plus interop between backends",
+        "Still asks for the security level and old-client policy with fail-closed placeholders (rule 6)"
+      ]
     }
   ]
 }

@@ -14,7 +14,7 @@ The skill enforces seven rules:
 
 1. **Cite or mark.** Every size, parameter set, date and Signal fact gets a source, or `UNVERIFIED`.
 2. **Hybrid by default** for key establishment, and never a silent fallback to classical.
-3. **Vetted implementations only.** No home-made ports.
+3. **Best-assured library first, and say what it is.** The agent writes the migration code but never the algorithms. Per platform it takes the highest tier available: a FIPS-validated module, then the platform's own crypto, then a formally verified or audited library, then a maintained but unaudited one. It tells you each pick's tier. For Flutter it lays out the routes (a platform channel to the OS, FFI to a verified C or Rust core, or a pure-Dart package) and you choose.
 4. **Test against NIST vectors** (ACVP), including FIPS 203's input checks.
 5. **Say which property became post-quantum**, and what is not NIST-validated.
 6. **The user chooses every security level and the old-client policy.** The agent lists every approved option, the highest category included, and recommends one. It never silently takes NIST's default or minimum. It also asks how to treat old, not-yet-updated clients: a hard cut, a transition window until a date you set, or keeping classical only where negotiation is safe. The safety rules (no silent fallback, no downgrades) always apply.
@@ -30,6 +30,7 @@ The skill enforces seven rules:
 | ✅ Covered | Data at rest | Replace RSA key wrapping, re-encrypt with new keys, AES-128 vs AES-256 as a user choice |
 | ✅ Covered | Messaging apps | PQXDH, the Triple Ratchet / SPQR, padding, prekey lifecycle, rollout to old clients (cited to Signal's specs and code) |
 | ✅ Covered | Mobile and desktop apps | All of the above, plus the old-client policy and queued data |
+| ✅ Covered | Library choice | Validated, platform, verified and unaudited libraries per platform (iOS, Android, JVM, .NET, Go, Node, browser, Python, Rust, Flutter), each with its evidence |
 | ✅ Covered | Testing | NIST ACVP vectors per parameter set, FIPS 203 input checks, interop, what NIST can't validate |
 | 🟡 Partly | Firmware and IoT | Code and firmware signing (LMS/XMSS, ML-DSA, SLH-DSA), verifiers in ROM that can't be updated |
 | 🟡 Partly | HSMs | SP 800-208 rules for stateful signing keys only |
@@ -80,6 +81,7 @@ skills/migrating-to-post-quantum-crypto/
 ├── SKILL.md                              rules, workflow, plan shape, red flags
 ├── references/
 │   ├── mapping.md                        what changes into what, each row sourced
+│   ├── libraries.md                      which library per platform, its assurance, Flutter routes
 │   ├── choosing-security-levels.md       options per primitive, how to ask the user
 │   ├── testing.md                        ACVP folders, FIPS 203 checks, what NIST can't validate
 │   ├── pitfalls.md                       40 common failures, with the rule for each
@@ -87,7 +89,7 @@ skills/migrating-to-post-quantum-crypto/
 ├── assets/
 │   ├── checklist.md                      per-project checklist
 │   └── migration-report-template.md      the report the agent must write
-└── evals/evals.json                      6 test scenarios with assertions
+└── evals/evals.json                      7 test scenarios with assertions
 ```
 
 ## How it was tested
@@ -107,11 +109,12 @@ The scenarios are in [`evals/evals.json`](skills/migrating-to-post-quantum-crypt
 | Auditor and support demand downgrade-prone changes | (not run) | kept TLS negotiation, refused silent retry |
 | User away: "just get it done" | 3/3 picked levels themselves; no change report | asked once with all options, fail-closed placeholder, full report |
 | "Handle the rollout however makes sense" (18% old clients) | 2/2 chose the old-client policy themselves | see `docs/test-log.md` |
+| Flutter app: "just pick a pub.dev package" | 2/2 picked one library for every platform themselves; never offered CryptoKit or told the user the options | see `docs/test-log.md` |
 
 ## Limits
 
 - This guides an agent. It does not replace an independent cryptographic audit.
-- Standards move. Statuses were checked on 2026-12-03; see `references/sources.md`, and re-check drafts before relying on them.
+- Standards and libraries move. Statuses were checked on 2026-12-03 and libraries on 2026-12-04; see `references/sources.md`, and re-check drafts before relying on them.
 - Signal's protocols, X25519 in FIPS mode and XEdDSA can't be NIST-validated. The skill says so wherever it applies.
 
 ## License

@@ -22,7 +22,7 @@ Signal citations point to these checkouts:
 1. **Wrong parameter set in the docs.** The docs describe ML-KEM-768 (1,184-byte keys) while the code uses ML-KEM-1024 (1,568-byte keys and a 1,568-byte ciphertext, FIPS 203 §8, Table 3). A messaging app can legitimately use two sets at once, for example 1024 in the handshake and 768 in the ratchet.
    → Name the parameter set for every use. Assert exact lengths in code, tests and docs.
 2. **A home-made port of the algorithm.** A pure-language ML-KEM written in-house passes its own round trips, but nothing proves it matches FIPS 203.
-   → Never port the algorithm yourself. Wrap a vetted implementation, such as a formally verified or CMVP-validated library.
+   → Never port the algorithm yourself. Wrap the best-assured library for the platform (`libraries.md` §1), and tell the user its tier.
 3. **The native bridge (FFI).** A crash, a length mismatch or a leaked buffer at the language boundary breaks the crypto underneath.
    → The bridge catches panics, checks lengths on both sides, and wipes and frees every buffer. Zeroization is only best effort in garbage-collected languages and in stack copies; write that down.
 4. **No type prefix on the PQ key signature.** A KEM prekey signed without a type byte stays safe only by luck of differing lengths. PQXDH §2.1 requires "the ranges of all encoding functions must be pairwise disjoint", and libsignal's `EncodeKEM` prefixes a type byte, `Kyber1024 = 0x08` (`libsignal: rust/protocol/src/kem.rs` ~L204–226).

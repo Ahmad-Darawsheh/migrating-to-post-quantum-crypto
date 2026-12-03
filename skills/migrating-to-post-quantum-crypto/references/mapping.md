@@ -28,7 +28,7 @@ Abbreviations:
 | --- | --- | --- |
 | ECDH, X25519, finite-field DH, RSA key transport | **Hybrid**: classical ECDH + **ML-KEM**, both secrets fed to one approved KDF. The user picks 512 / 768 / 1024 (`choosing-security-levels.md`). | 768 is NIST's recommended default (IR 8547 §4.1.2, Table 5), but it is still the user's choice. Classical key establishment is deprecated after 2030 and disallowed after 2035 (IR 8547 Table 4). |
 | Same, where a policy fixes Category 5 (for example CNSA 2.0), or where you match Signal's PQXDH | Hybrid with **ML-KEM-1024**, fixed by the policy (cite it; no question needed) | FIPS 203 §8, Table 3. Signal deploys a 1024 KEM in PQXDH: `Signal-Android: app/.../crypto/PreKeyUtil.java:191` |
-| "Hash the two secrets together" | An **approved combiner**: SP 800-56C Rev 2 (one-step or two-step), with both ciphertexts and both encapsulation keys in FixedInfo | SP 800-227 §4.6.1–4.6.3. `KDF(K1‖K2)` alone does not keep IND-CCA (§4.6.3). The composite `Z′ = Z‖T` is allowed even when T comes from a non-approved or disallowed algorithm (IR 8547 §3.2.1). |
+| "Hash the two secrets together" | An **approved combiner**: SP 800-56C Rev 2 (one-step or two-step), with both ciphertexts and both encapsulation keys in FixedInfo | SP 800-227 §4.6.1–4.6.3. `KDF(K1‖K2)` alone does not keep IND-CCA (§4.6.3). The composite `Z′ = Z‖T` is allowed even when T comes from a non-approved or disallowed algorithm, and so is the reverse order `Z′ = T‖Z` (IR 8547 §3.2.1). Either order works, but the protocol spec must fix one (IR 8547 §3.2.1 footnote 1); pin it with a known-answer test. |
 | ML-KEM-512 | Avoid unless constrained; it is Category 1 | FIPS 203 §8; IR 8547 Table 5 |
 
 Sizes in bytes (FIPS 203 §8, Table 3):

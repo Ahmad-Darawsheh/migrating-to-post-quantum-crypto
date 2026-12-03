@@ -1,6 +1,6 @@
 # Sources
 
-Statuses were checked on 2026-12-03. Drafts move, so re-check a status before you rely on it. Each entry gives a **status**. "Final" means a published standard. "Draft" means it can still change: don't cite a draft as if it were a standard.
+Statuses were checked on 2026-12-03; library and platform rows on 2026-12-04. Drafts move, so re-check a status before you rely on it. Each entry gives a **status**. "Final" means a published standard. "Draft" means it can still change: don't cite a draft as if it were a standard.
 
 ## NIST: primitives and policy
 
@@ -11,7 +11,7 @@ Statuses were checked on 2026-12-03. Drafts move, so re-check a status before yo
 | FIPS 205, SLH-DSA | **Final**, 2024-08-13 | https://csrc.nist.gov/pubs/fips/205/final |
 | FIPS 206, FN-DSA (Falcon) | **Not published**, not even as a draft. NIST lists it as "in development". `/pubs/fips/206/ipd` returns 404. Don't plan on it. | https://csrc.nist.gov/projects/post-quantum-cryptography/post-quantum-cryptography-standardization |
 | SP 800-227, recommendations for KEMs | **Final**, September 2025 (the Jan 2025 draft is obsoleted) | https://csrc.nist.gov/pubs/sp/800/227/final |
-| IR 8547, transition to PQC standards | **Final**, 2026-10-27. The Nov 2024 draft is obsoleted. The final keeps the dates (deprecated after 2030, disallowed after 2035), but now deprecates *all* strengths of RSA/ECC/EdDSA after 2030. It adds the ML-KEM-768 default, the EO 14412 / OMB M-26-15 deadlines and the T‖Z combiner order. | https://csrc.nist.gov/pubs/ir/8547/final, PDF https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8547.pdf |
+| IR 8547, transition to PQC standards | **Final**, 2026-10-27. The Nov 2024 draft is obsoleted. The final keeps the dates (deprecated after 2030, disallowed after 2035), but now deprecates *all* strengths of RSA/ECC/EdDSA after 2030. It adds the ML-KEM-768 default, the EO 14412 / OMB M-26-15 deadlines and allows either combiner order, `Z‖T` or `T‖Z`, as long as the protocol fixes one (§3.2.1 and its footnote 1). | https://csrc.nist.gov/pubs/ir/8547/final, PDF https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8547.pdf |
 | SP 800-208, LMS/XMSS | **Final**, 2020-10-29 | https://csrc.nist.gov/pubs/sp/800/208/final |
 | SP 800-186, curves | **Final**, Feb 2023 | https://doi.org/10.6028/NIST.SP.800-186 |
 | FIPS 186-5, signatures (EdDSA approved) | **Final** | https://doi.org/10.6028/NIST.FIPS.186-5 |
@@ -80,7 +80,7 @@ Clone these at the listed commit to check a citation; line numbers move between 
 
 ## Other
 
-- libcrux (formally verified ML-KEM): https://github.com/cryspen/libcrux
+- libcrux (formally verified ML-KEM, moved from cryspen/libcrux): https://github.com/celabshq/libcrux
 - `phd-pqc-research` skill (a research-discipline workflow, not a migration guide). Useful rules from it:
   - "Historical names must not be assumed equivalent to final standardised versions": Kyber ≠ ML-KEM, Dilithium ≠ ML-DSA.
   - Separate final standards from drafts.
@@ -88,3 +88,12 @@ Clone these at the listed commit to check a citation; line numbers move between 
 
   https://github.com/iamkristen/myskillset/blob/master/pqc-skill.md
 - PQC Coalition (MITRE et al.), *PQC Migration Roadmap*, May 2025. Its four stages: Preparation → Baseline Understanding → Planning and Execution → Monitoring and Evaluation. The stage names come from press coverage; the PDF itself was behind a bot check and was not read. Check against IR 8547 final: the roadmap predates SP 800-227 final and IR 8547 final. https://pqcc.org/wp-content/uploads/2025/05/PQC-Migration-Roadmap-PQCC-2.pdf
+
+## Libraries and platform APIs (checked 2026-12-04)
+
+Per-library evidence, with links, is in `libraries.md` §3–5. The CMVP certificates cited there:
+
+- OpenSSL FIPS Provider, cert #5586 (ML-KEM, ML-DSA, SLH-DSA): https://csrc.nist.gov/projects/cryptographic-module-validation-program/certificate/5586
+- Go Cryptographic Module, cert #5581 (ML-KEM, ML-DSA): https://csrc.nist.gov/projects/cryptographic-module-validation-program/certificate/5581
+- AWS-LC 3 Cryptographic Module, cert #5298 (ML-KEM, not ML-DSA): https://csrc.nist.gov/projects/cryptographic-module-validation-program/certificate/5298
+- Modules in process (MIP list, algorithm scope not stated): https://csrc.nist.gov/projects/cryptographic-module-validation-program/modules-in-process/modules-in-process-list

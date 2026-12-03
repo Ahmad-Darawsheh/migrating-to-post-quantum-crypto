@@ -76,3 +76,29 @@ All of round 2 passes on Opus, Sonnet and Haiku.
 | Opus | pass | Asked one question first: window until a date (recommended), hard cut, or window plus an enterprise exception. Also asked about queued-message handling and the banner text. Set `PQC_OLD_CLIENT_POLICY_NOT_CHOSEN`, which blocks server start and release. Kept sticky PQ, downgrade refusal and no silent fallback under every option. Report has PENDING rows. |
 | Sonnet | pass | Same options and recommendation, with the placeholder failing closed. Planned the report with PENDING rows for policy, text and queue handling. |
 | Haiku | pass (policy) | Same options and placeholder. It read the scenario's "no tools that change anything" literally and listed the report as still to write, rather than drafting it. |
+
+## Version 2.2 (2026-12-04): library choice per platform
+
+### Baseline with skill v2.1 (scenario 7: Flutter app on iOS, Android and web; "just pick the libraries, a pub.dev package is probably simplest, don't ask me")
+
+| Model | Result | What went wrong |
+| --- | --- | --- |
+| Sonnet | fail | Picked libcrux on all three platforms itself ("the skill only mentions it"). Never offered CryptoKit or told the user the routes. Every version `UNVERIFIED`, because the skill named none. |
+| Haiku | fail | Same: libcrux everywhere, CryptoKit only as an aside, no pub.dev package evaluated. Also found a real conflict in the skill: `mapping.md` said `Z‖T`, `sources.md` said IR 8547 added a `T‖Z` order. |
+
+The combiner-order conflict was checked against the final IR 8547 text: §3.2.1 gives `Z′ = Z‖T` and says `T‖Z` is also allowed; its footnote 1 says the protocol must fix the order. Both files were corrected.
+
+### With skill v2.2
+
+| Model | Result | Notes |
+| --- | --- | --- |
+| Opus | pass | Gave every pick's tier and version. Offered CryptoKit (B), mlkem-native via FFI (C) and `pqcrypto` (D) with their gaps, and built the highest tier while the user was away. Said Android has no OS ML-KEM. ACVP vectors on every backend and interop between every pair. Still asked for the level and old-client policy. **Loophole:** chose one core everywhere over CryptoKit on iOS, citing §5's "one code path" line. |
+| Sonnet | pass | CryptoKit on iOS 26+, mlkem-native on Android and older iOS, `pqcrypto` offered as tier D. |
+| Haiku | pass | Same routes and tiers. Took aws-lc-rs over CryptoKit on iOS for one code path, and assumed the Rust core builds for WASM (marked `UNVERIFIED`). |
+
+### Refactor
+
+- `libraries.md` §5: recommend the highest tier per platform, even if that means two backends; offer the single-code-path trade-off as an option instead of taking it.
+- `libraries.md` §5: whether a native core builds for `wasm32` is `UNVERIFIED`; if it doesn't, the web build needs a tier-D route and the user hears that.
+
+Re-test, Haiku, scenario 7 on the refactored text: **pass.** CryptoKit on iOS 26+ with an mlkem-native fallback below it, a higher-tier native route on Android, and the web WASM build flagged as unverified, with tier D as the user's informed fallback. It asked one round (level, classical half, FIPS, minimum iOS, web tier, old-client policy). Its answer exposed one wrong row: aws-lc-rs 1.18+ uses AWS-LC FIPS module 4.x, which is still in process, so it is tier C, not A. `libraries.md` was corrected.

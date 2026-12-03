@@ -30,7 +30,9 @@ Search the code and config for:
 
 ## C. Build
 
-- [ ] A vetted library, pinned to an exact version or commit, that builds from clean. No own ports, and no crypto swap-points in production builds.
+- [ ] For each platform, the highest-tier library available (`references/libraries.md` §1), pinned to an exact version or commit, that builds from clean. No own ports, and no crypto swap-points in production builds.
+- [ ] The user was told each pick's tier and evidence; any unaudited pick, and the routes not taken, are recorded in the report.
+- [ ] One interface over the library; each platform backend is one implementation behind it.
 - [ ] Algorithm IDs and versions are in every stored blob and on the wire.
 - [ ] Every size limit on the path has been re-checked: DB columns, frames, codecs, headers, cookies, QR codes, push payloads, MTU, timeouts.
 - [ ] Every signed object is domain-separated. Encodings are canonical. Verification never mutates its inputs.
@@ -41,7 +43,8 @@ Search the code and config for:
 
 - [ ] ACVP vectors pass for every shipped parameter set: keyGen, encaps/decaps or sigGen/sigVer, both `-tr1` and the base revision. The ACVP-Server commit is recorded.
 - [ ] FIPS 203 §7.2 and §7.3 checks are tested with failing inputs, and implicit rejection is tested.
-- [ ] Interop with an independent implementation in both directions; seed and expanded key formats agree.
+- [ ] ACVP vectors run on every backend (each platform, on device or simulator), not only on one.
+- [ ] Interop with an independent implementation in both directions, and between every pair of your own backends; seed and expanded key formats agree.
 - [ ] Combiner output is pinned by a test (order, FixedInfo).
 - [ ] The FIPS 204 errata loop limit (821) is checked, if you sign.
 - [ ] Wire and queue measurements; adversarial rounds:
