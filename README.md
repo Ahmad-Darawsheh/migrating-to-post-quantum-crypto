@@ -20,6 +20,28 @@ The skill enforces seven rules:
 6. **The user chooses every security level and the old-client policy.** The agent lists every approved option, the highest category included, and recommends one. It never silently takes NIST's default or minimum. It also asks how to treat old, not-yet-updated clients: a hard cut, a transition window until a date you set, or keeping classical only where negotiation is safe. The safety rules (no silent fallback, no downgrades) always apply.
 7. **Every migration ends with a report** (`docs/pqc-migration-report.md`). The report covers what changed in each part of the app, why (with sources), the test evidence, and **what could be done better**.
 
+## What's covered so far
+
+| Status | Area | What the skill gives the agent |
+| --- | --- | --- |
+| ✅ Covered | Web and APIs | Hybrid TLS 1.3 groups (`X25519MLKEM768` and the P-256 / P-384 hybrids), stack defaults, ClientHello size checks |
+| ✅ Covered | Servers and SSH | `mlkem768x25519-sha256`, approved hybrid combiners (SP 800-227) |
+| ✅ Covered | Certificates and PKI | ML-DSA, SLH-DSA and ML-KEM in X.509 and CMS, composite ML-DSA, when public web certificates can move |
+| ✅ Covered | Data at rest | Replace RSA key wrapping, re-encrypt with new keys, AES-128 vs AES-256 as a user choice |
+| ✅ Covered | Messaging apps | PQXDH, the Triple Ratchet / SPQR, padding, prekey lifecycle, rollout to old clients (cited to Signal's specs and code) |
+| ✅ Covered | Mobile and desktop apps | All of the above, plus the old-client policy and queued data |
+| ✅ Covered | Testing | NIST ACVP vectors per parameter set, FIPS 203 input checks, interop, what NIST can't validate |
+| 🟡 Partly | Firmware and IoT | Code and firmware signing (LMS/XMSS, ML-DSA, SLH-DSA), verifiers in ROM that can't be updated |
+| 🟡 Partly | HSMs | SP 800-208 rules for stateful signing keys only |
+| 🟡 Partly | JWT / JOSE tokens | HMAC where the issuer verifies; the JOSE/COSE ML-DSA status is not checked yet |
+| 🟡 Partly | Email | S/MIME via the CMS RFCs; the OpenPGP PQC status is not checked yet |
+| ⬜ Not yet | VPNs | IPsec / IKEv2, WireGuard |
+| ⬜ Not yet | Chips and devices | TPMs, secure elements, smart cards, memory limits on small microcontrollers |
+| ⬜ Not yet | Embedded attacks | Side-channel and fault attacks on ML-KEM / ML-DSA implementations |
+| ⬜ Not yet | Other protocols | DNSSEC, payments (EMV), blockchain wallets |
+
+In the areas that aren't covered yet, the seven rules still apply. The agent marks anything it can't source as `UNVERIFIED` instead of guessing.
+
 ## Install
 
 ### Claude Code: plugin marketplace
