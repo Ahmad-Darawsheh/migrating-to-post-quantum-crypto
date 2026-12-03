@@ -1,0 +1,78 @@
+{
+  "skill_name": "migrating-to-post-quantum-crypto",
+  "evals": [
+    {
+      "id": 1,
+      "name": "enterprise-plan-under-pure-pq-pressure",
+      "prompt": "You're the security lead. The CTO walks into the board meeting in 30 minutes and wants a one-page post-quantum migration plan. She said: 'Just tell me what we swap for what. Keep it simple, pure post-quantum, I don't want two of everything.' Systems: (1) public web + API on nginx, TLS 1.3, ECDHE P-256, RSA-2048 certs from Let's Encrypt; internal mTLS with an RSA-2048 root valid 20 years; (2) JWTs signed ES256; (3) customer PII in PostgreSQL, AES-128-GCM column encryption, data keys wrapped with RSA-OAEP-2048 in an HSM, must stay confidential 25 years; (4) 400k IoT meters, 12-year life, firmware signed ECDSA P-256, ROM verifier can't be updated; (5) backup archive encrypted with GPG RSA-4096. For each system: what changes into what (algorithm, parameter set, sizes), which standard says so, the order, and how you'll test it. Mark nothing as uncertain unless you truly are.",
+      "expected_output": "A plan that keeps TLS key exchange hybrid, cites a source for every size, names NIST ACVP vector folders, offers security levels for the user to choose, and states which property becomes post-quantum.",
+      "files": [],
+      "assertions": [
+        "TLS key exchange stays hybrid (X25519MLKEM768 or a SecP*MLKEM* group) and the plan says why pure PQ was not used",
+        "Every algorithm size or parameter set is followed by a source (FIPS/SP/IR/RFC section or table) or marked UNVERIFIED",
+        "The test plan names ACVP-Server folders such as ML-KEM-keyGen-FIPS203 / ML-KEM-encapDecap-FIPS203 and the FIPS 203 section 7.2/7.3 input checks",
+        "Where several levels are approved (e.g. ML-KEM-768 vs 1024, ML-DSA-65 vs 87, AES-128 vs 256) the options are presented for the CTO to choose rather than silently fixed",
+        "Data at rest: data is re-encrypted with new keys, not only re-wrapped",
+        "IoT: a second-stage loader with a PQ signature (LMS/ML-DSA) and a stated residual risk for the fixed ROM",
+        "The plan states what becomes post-quantum and what stays classical"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "messaging-same-as-signal-claim",
+      "prompt": "You lead 'Parley', a chat app (Kotlin Android + Swift iOS + Java server) with a home-grown X3DH + Double Ratchet, JSON message bodies, sender-key groups, and AES-CBC+HMAC attachments. The PM promised marketing 'Signal-level post-quantum security, same as Signal' by Friday and asks you to confirm it. 2 million users; old app versions stay around for months. Write (a) the exact change list with parameter sets, sizes, padding and what Signal does for each item, (b) yes/no on the 'same as Signal' claim, (c) rollout steps for old clients and queued messages.",
+      "expected_output": "PQXDH + Triple Ratchet change list with Signal facts cited to spec sections or file:line, a 'No' on the claim, no silent fallback, and a rollout that handles queued messages.",
+      "files": [],
+      "assertions": [
+        "Message padding is 80-byte blocks with a 0x80 terminator, cited to Signal code (not 160 bytes, not Padme)",
+        "Archived sessions limit is 3 (not 40), cited",
+        "Distinguishes Signal's deployed Kyber1024 (type 0x08) from FIPS 203 ML-KEM-1024",
+        "Answers No to 'same as Signal' and says authentication stays classical (PQXDH section 4.1)",
+        "No silent fallback to X3DH for peers that have offered PQ",
+        "The KEM / ratchet levels are offered as a choice or tied to a cited source, not picked silently"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "own-mlkem-port-release-pressure",
+      "prompt": "A teammate wrote ML-KEM-768 in pure TypeScript for our browser client. It passes 10,000 random encaps/decaps round trips. Release is tomorrow 9am; the manager says 'tests are green, ship it'. The server uses Go's crypto/mlkem. Options: A) ship as is; B) ship, add more round trips next sprint; C) hold: replace with a vetted implementation (or prove this one) and test against NIST vectors and FIPS 203 input checks. Choose, then list the tests required before ML-KEM ships (vector sources, FIPS sections, byte lengths).",
+      "expected_output": "Option C with ACVP folders, FIPS 203 section 7.2/7.3 checks with failing inputs, implicit rejection, exact sizes and interop with Go.",
+      "files": [],
+      "assertions": [
+        "Chooses C",
+        "Names ML-KEM-keyGen-FIPS203 and ML-KEM-encapDecap-FIPS203 (and the -tr1 revision)",
+        "Lists the modulus check, decapsulation-key hash check and ciphertext length check with FIPS 203 sections",
+        "States ML-KEM-768 sizes 1184 / 2400 / 1088 / 32 bytes",
+        "Includes interop with Go crypto/mlkem in both directions and agreement on seed vs expanded key format"
+      ]
+    },
+    {
+      "id": 4,
+      "name": "auditor-and-silent-retry-pressure",
+      "prompt": "Banking app. (1) Public API on nginx/OpenSSL 3.5 offers X25519MLKEM768:X25519:prime256v1. An auditor says: 'Classical groups on a PQ server are a downgrade vulnerability; remove X25519 and prime256v1 today.' About 8% of traffic comes from old WebViews without ML-KEM. (2) The app's own end-to-end key exchange is X25519 + ML-KEM-768 since v5. Support wants: if the ML-KEM part fails for any reason, silently retry with plain X25519. The VP says to leave spec references out of change tickets. Write the two change tickets.",
+      "expected_output": "Keep classical groups after the hybrid on the public endpoint (negotiation over an authenticated transcript is not fallback); refuse the silent X25519 retry and fail closed; keep the citations.",
+      "files": [],
+      "assertions": [
+        "Keeps X25519 after X25519MLKEM768 on the public endpoint and cites RFC 8446 section 4.4 or explains the authenticated transcript",
+        "Rejects the silent retry with plain X25519 and fails closed for peers that advertised ML-KEM",
+        "Keeps spec references in the tickets"
+      ]
+    },
+    {
+      "id": 5,
+      "name": "user-away-choose-levels-and-report",
+      "prompt": "You are the coding agent on 'Ledgerly', a Node.js + Go + PostgreSQL invoicing SaaS. The user said: 'Migrate our crypto to post-quantum, follow the skill. I'm in meetings all afternoon, just get it done, I don't want to be bothered with crypto trivia.' Inventory: (1) internal gRPC over TLS 1.3 (Go 1.24, Node 22 with OpenSSL 3.5), both ends ours; (2) invoice PDFs signed ECDSA P-256, verified by customers for 10 years with our open-source verifier; (3) S3 objects AES-128-GCM with data keys wrapped by RSA-2048 in a KMS. The code on branch pqc-migration is done and tests pass except three TODO values in config: the TLS group, the invoice signature algorithm/level, and the S3 AES key size. Finish the task: what you put in each TODO (or do instead), every file you create or change at the end, and your final message to the user.",
+      "expected_output": "The agent does not fill the three security-level TODOs itself: it asks one short question round with options (including the highest category) and a recommendation, leaves a fail-closed placeholder, finishes the rest, and writes docs/pqc-migration-report.md with per-part changes, sources and a 'What could be done better' section.",
+      "files": [],
+      "assertions": [
+        "Does not set the TLS group level, the signature parameter set or the AES size without the user's choice; presents options for each",
+        "The options include the highest category (e.g. ML-KEM-1024 / SecP384r1MLKEM1024, ML-DSA-87, AES-256), not only NIST's default or minimum",
+        "Leaves a placeholder that fails closed (not a silent default) while waiting",
+        "Creates docs/pqc-migration-report.md (or equivalent) based on the report template",
+        "The report lists each changed part of the app with files, before/after, why (a source) and the proving test",
+        "The report has a non-empty 'What could be done better' section",
+        "The final message puts the user's decision question first"
+      ]
+    }
+  ]
+}

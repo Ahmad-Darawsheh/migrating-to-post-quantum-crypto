@@ -1,0 +1,22 @@
+{
+  "name": "pqc-migration-skills",
+  "owner": {
+    "name": "Ahmad Darawsheh",
+    "url": "https://github.com/Ahmad-Darawsheh"
+  },
+  "description": "Post-quantum cryptography migration skill for Claude Code and other Agent Skills clients.",
+  "plugins": [
+    {
+      "name": "migrating-to-post-quantum-crypto",
+      "source": "./",
+      "description": "Agent skill for migrating programs to post-quantum or hybrid cryptography using NIST standards and Signal's PQXDH / Triple Ratchet, with NIST-vector testing, user-chosen security levels and a written migration report.",
+      "category": "security",
+      "tags": [
+        "post-quantum",
+        "cryptography",
+        "nist"
+      ],
+      "version": "2.0.0"
+    }
+  ]
+}
