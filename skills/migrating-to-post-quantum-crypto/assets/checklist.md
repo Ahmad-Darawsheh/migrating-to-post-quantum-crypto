@@ -55,7 +55,8 @@ Search the code and config for:
 ## E. Rollout
 
 - [ ] The server or backend ships first, with capability flags and a server-enforced minimum client version.
-- [ ] Old clients get a decided, user-visible behaviour. There is no silent classical fallback once a peer has advertised PQ.
+- [ ] **The user chose** the old-client policy (hard cut / window until a date / keep where negotiation is safe), what old users see, and how queued data is handled (`references/choosing-security-levels.md` §7).
+- [ ] Old clients get that user-visible behaviour. There is no silent classical fallback once a peer has advertised PQ.
 - [ ] Data queued or stored across the upgrade is handled: re-sent over PQ, or re-encrypted with new keys.
 - [ ] Key retention is tied to the queue TTL, and rotation and refill are scheduled.
 - [ ] Licences are cleared (libsignal and SPQR are AGPL-3.0).

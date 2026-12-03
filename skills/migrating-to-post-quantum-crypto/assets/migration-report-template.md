@@ -18,6 +18,7 @@ Save it as docs/pqc-migration-report.md (or the project's docs folder) and commi
 | Item | Options offered (category) | Chosen | Chosen by, date | NIST lowest / default | Source |
 | --- | --- | --- | --- | --- | --- |
 | e.g. KEM | ML-KEM-768 (3), ML-KEM-1024 (5) | ML-KEM-1024 | <user>, <date> | 512 / 768 | FIPS 203 Table 3; IR 8547 Table 5 |
+| e.g. old-client policy | hard cut; window until date; keep where negotiation is safe | window until <date> | <user>, <date> | n/a | `references/choosing-security-levels.md` §7 |
 
 Values fixed by policy or by a peer, rather than chosen: <list, with the source>.
 

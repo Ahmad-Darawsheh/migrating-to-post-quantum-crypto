@@ -1,4 +1,4 @@
-# Choosing security levels with the user
+# Choosing security levels and the old-client policy with the user
 
 NIST approves several levels for each primitive. Its default, or its lowest approved level, is a floor, not the answer for this project. The agent prepares the options and recommends one. **The user chooses.** The choice goes into the migration report.
 
@@ -10,6 +10,7 @@ NIST approves several levels for each primitive. Its default, or its lowest appr
 4. Option tables (KEM, TLS group, signatures, symmetric, hash, hybrid, FIPS)
 5. How to recommend
 6. Example question
+7. Old-client policy
 
 ## 1. What needs a choice
 
@@ -22,6 +23,7 @@ Ask the user before writing any value into code or config wherever more than one
 - Hash size, where it's free to choose
 - Hybrid or pure PQ, where `mapping.md` §8 allows either
 - Classical half of a hybrid: X25519, or P-256/P-384 when FIPS approval of every component matters
+- **The old-client policy** (§7): what happens to clients, peers and devices that haven't upgraded yet
 
 Don't ask when the value is already fixed: by the user earlier, by a written policy (for example CNSA 2.0), or by a peer you must interoperate with (for example a TLS client you don't control). Cite that source instead.
 
@@ -120,3 +122,39 @@ Keep the symmetric and hash categories at or above the public-key category you p
 > 4. SLH-DSA-SHA2-256s: Category 5, 29792 bytes. Hash-only assumptions; slow to sign.
 >
 > Sources: FIPS 204 Table 2; FIPS 205 Table 2; IR 8547 Table 3.
+
+## 7. Old-client policy
+
+How long old, not-yet-updated clients keep working, and what their users see, is a product decision. Ask it in the same round as the security levels.
+
+**Not up for choice (always apply):**
+- No silent fallback to classical in your own protocols.
+- Once a peer or device has offered PQ, remember that ("sticky PQ") and refuse classical from it (`pitfalls.md` #10).
+- Refuse downgrades. Never let something on the wire talk a client out of PQ.
+
+**The user chooses:**
+
+| Option | What happens | Cost | Good fit |
+| --- | --- | --- | --- |
+| **A. Hard cut** | The server enforces a minimum version at release. Old clients get an "update required" screen. | Old users are locked out until they update (`pitfalls.md` #22, #24) | Few old clients, high-sensitivity data, or a regulated deadline |
+| **B. Transition window until a date** | Old clients work classically until the date. Their chats are visibly marked "not post-quantum". After the date, as in A. | Those chats stay open to harvest-now-decrypt-later until the date | Many old or managed clients (enterprise desktops, kiosks) |
+| **C. Keep classical where negotiation is safe** | Only for protocols with authenticated negotiation (TLS 1.3, SSH): keep the classical group after the hybrid, with a review date | The classical share stays classical | Public endpoints with clients you don't control (`mapping.md` §8 item 4) |
+
+Also ask, when they apply:
+- **What old users and their contacts see:** the banner text and the error text.
+- **Queued or stored classical data:** re-send over PQ, decrypt once with the old keys until the queue TTL, or drop with a notice (`pitfalls.md` #23).
+- **Exceptions:** for example a longer window for managed or enterprise tenants.
+
+**How to recommend:** give the share of old clients from telemetry if you have it. Weigh it against the data's lifetime, and name the option you'd pick and why. For B, propose a date, but the user sets it.
+
+**While waiting:** build every option behind config, and set the policy to `PQC_OLD_CLIENT_POLICY_NOT_CHOSEN`. The rollout step (enabling enforcement, removing the classical path, or deploying) refuses to run with that value. Record the policy as `PENDING: asked <date>` in report section 2.
+
+**Example question:**
+
+> **Old clients** (18% of devices are more than 6 months old; many are managed desktops)
+>
+> 1. **Transition window until a date you pick (Recommended).** Old contacts keep working, and chats with them are marked "not post-quantum". Suggested date: 6 months after release, with an in-app warning 60 days before.
+> 2. Hard cut at release. Old apps show "update required". Strongest protection, but locks out 18% of devices today.
+> 3. Transition window, plus a longer one for enterprise tenants.
+>
+> The rules against silent fallback and downgrades apply to every option.

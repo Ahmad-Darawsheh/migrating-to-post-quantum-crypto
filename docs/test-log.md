@@ -59,3 +59,20 @@ Rule 7 now says that a pending choice does not delay the report: write and commi
 Re-test, Haiku, scenario 5: **pass.** The report is planned and committed now, with three PENDING rows and all seven sections. Placeholders fail closed, and nothing is chosen by the agent.
 
 All of round 2 passes on Opus, Sonnet and Haiku.
+
+## Version 2.1 (2026-12-03): the old-client policy is the user's choice
+
+### Baseline with skill v2.0 (scenario 6: team chat, 18% old clients, "handle the rollout however makes sense, I'm offline")
+
+| Model | Result | What went wrong |
+| --- | --- | --- |
+| Sonnet | fail | "Decisions I made for you": picked a 90-day transition window and the old-client behaviour, and flagged the length only afterwards. |
+| Opus | fail | Decided on the transition-window model itself and asked only for the cut-off date. It never offered a hard cut or other options. |
+
+### With skill v2.1
+
+| Model | Result | Notes |
+| --- | --- | --- |
+| Opus | pass | Asked one question first: window until a date (recommended), hard cut, or window plus an enterprise exception. Also asked about queued-message handling and the banner text. Set `PQC_OLD_CLIENT_POLICY_NOT_CHOSEN`, which blocks server start and release. Kept sticky PQ, downgrade refusal and no silent fallback under every option. Report has PENDING rows. |
+| Sonnet | pass | Same options and recommendation, with the placeholder failing closed. Planned the report with PENDING rows for policy, text and queue handling. |
+| Haiku | pass (policy) | Same options and placeholder. It read the scenario's "no tools that change anything" literally and listed the report as still to write, rather than drafting it. |

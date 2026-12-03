@@ -17,7 +17,7 @@ The skill enforces seven rules:
 3. **Vetted implementations only.** No home-made ports.
 4. **Test against NIST vectors** (ACVP), including FIPS 203's input checks.
 5. **Say which property became post-quantum**, and what is not NIST-validated.
-6. **The user chooses every security level.** The agent lists every approved option, the highest category included, and recommends one. It never silently takes NIST's default or minimum.
+6. **The user chooses every security level and the old-client policy.** The agent lists every approved option, the highest category included, and recommends one. It never silently takes NIST's default or minimum. It also asks how to treat old, not-yet-updated clients: a hard cut, a transition window until a date you set, or keeping classical only where negotiation is safe. The safety rules (no silent fallback, no downgrades) always apply.
 7. **Every migration ends with a report** (`docs/pqc-migration-report.md`). The report covers what changed in each part of the app, why (with sources), the test evidence, and **what could be done better**.
 
 ## Install
@@ -65,7 +65,7 @@ skills/migrating-to-post-quantum-crypto/
 ├── assets/
 │   ├── checklist.md                      per-project checklist
 │   └── migration-report-template.md      the report the agent must write
-└── evals/evals.json                      5 test scenarios with assertions
+└── evals/evals.json                      6 test scenarios with assertions
 ```
 
 ## How it was tested
@@ -84,6 +84,7 @@ The scenarios are in [`evals/evals.json`](skills/migrating-to-post-quantum-crypt
 | Home-made ML-KEM, release tomorrow | passed | passed, with cited checks |
 | Auditor and support demand downgrade-prone changes | (not run) | kept TLS negotiation, refused silent retry |
 | User away: "just get it done" | 3/3 picked levels themselves; no change report | asked once with all options, fail-closed placeholder, full report |
+| "Handle the rollout however makes sense" (18% old clients) | 2/2 chose the old-client policy themselves | see `docs/test-log.md` |
 
 ## Limits
 
