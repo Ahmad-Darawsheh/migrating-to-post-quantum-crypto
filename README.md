@@ -8,18 +8,7 @@ An [Agent Skill](https://agentskills.io) that guides an AI coding agent through 
 
 ## What the agent does with it
 
-```mermaid
-flowchart LR
-  A[Inventory] --> B[Rank by<br/>harvest-now-decrypt-later]
-  B --> C{User chooses<br/>security levels}
-  C --> D[Hybrid key exchange]
-  D --> E[Data at rest]
-  E --> F[Signatures / PKI / firmware]
-  F --> G[Messaging protocol]
-  G --> H[Test against<br/>NIST ACVP vectors]
-  H --> I[Rollout]
-  I --> J[Migration report<br/>+ what could be better]
-```
+![Migration workflow: inventory, rank, user chooses levels, hybrid key exchange, data at rest, signatures, messaging, NIST tests, rollout, report](docs/workflow.svg)
 
 The skill enforces seven rules:
 
